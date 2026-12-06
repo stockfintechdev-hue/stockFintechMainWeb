@@ -1,5 +1,5 @@
 import type { Metadata, Viewport } from 'next';
-import { Inter, Sora } from 'next/font/google';
+import localFont from 'next/font/local';
 import './globals.css';
 
 import { site } from '@/lib/site';
@@ -11,19 +11,24 @@ import Header from '@/components/Header';
 import Footer from '@/components/Footer';
 import { ScrollProgress, WhatsAppFab } from '@/components/FloatingUI';
 
-const inter = Inter({
-  subsets: ['latin'],
+// Fonts are kept in the repo (src/fonts, Latin subset, variable weight) rather
+// than downloaded from Google Fonts at build time: Google occasionally answers
+// the Cloudflare build server with a link next/font can't parse, which failed
+// whole deploys.
+const inter = localFont({
+  src: '../fonts/inter-latin-var.woff2',
+  weight: '100 900',
   display: 'swap',
   variable: '--font-inter',
-  adjustFontFallback: true,
+  adjustFontFallback: 'Arial',
 });
 
-const sora = Sora({
-  subsets: ['latin'],
+const sora = localFont({
+  src: '../fonts/sora-latin-var.woff2',
+  weight: '600 800',
   display: 'swap',
-  weight: ['600', '700', '800'],
   variable: '--font-sora',
-  adjustFontFallback: true,
+  adjustFontFallback: 'Arial',
 });
 
 export const metadata: Metadata = {
