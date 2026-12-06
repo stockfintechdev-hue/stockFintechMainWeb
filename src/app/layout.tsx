@@ -9,6 +9,7 @@ import { themeScript } from '@/components/theme';
 import Preloader from '@/components/Preloader';
 import Header from '@/components/Header';
 import Footer from '@/components/Footer';
+import PaperTradingBanner from '@/components/PaperTradingBanner';
 import { ScrollProgress, WhatsAppFab } from '@/components/FloatingUI';
 
 // Fonts are kept in the repo (src/fonts, Latin subset, variable weight) rather
@@ -160,6 +161,7 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
 
           <Header />
           <main id="main" className="pt-[72px]">
+            <PaperTradingBanner />
             {children}
           </main>
           <Footer />

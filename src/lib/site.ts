@@ -25,6 +25,8 @@ export const site = {
    * Cloudflare Worker; repo stockfintechdev-hue/StudentTestPortal).
    */
   studentPortal: 'https://learn.mystockfintech.com/login/',
+  /** Paper-trading practice site, promoted in the strip under the header. */
+  paperTrading: 'https://tradingpractise.com',
 };
 
 export const contact = {
