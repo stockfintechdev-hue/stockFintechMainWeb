@@ -170,10 +170,23 @@ that is present even when static.
 
 ---
 
-## Daily news
+## Live news and prices
 
-`scripts/fetch-news.mjs` pulls Indian market headlines into `src/data/news.json` at
-build time. It runs automatically as the first step of `npm run build`, or on its own
+Headlines and the price strip are **live**:
+
+- `functions/api/news.js` → `/api/news` (RSS feeds, cached at the edge for 10 min)
+- `functions/api/quotes.js` → `/api/quotes` (NIFTY, SENSEX, Bank/Fin/IT indices, USD/INR,
+  gold, BTC, ETH from Yahoo Finance, cached 60 s)
+
+These are Cloudflare Pages Functions, deployed automatically with the site. The shared
+logic is in `scripts/market-core.mjs`. The browser shows the copy baked in at build time
+first (good for SEO and first paint), then swaps in the live data and keeps refreshing.
+They do not run under `next dev`, so locally you only see the build-time copy.
+
+## Daily news (build-time copy)
+
+`scripts/fetch-news.mjs` pulls Indian market headlines into `src/data/news.json` (and
+prices into `src/data/quotes.json`) at build time. It runs automatically as the first step of `npm run build`, or on its own
 with `npm run news`.
 
 Content is baked into the HTML rather than fetched in the browser, which is both faster
