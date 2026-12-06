@@ -10,7 +10,8 @@ export type NewsItem = {
 
 export type NewsData = { fetchedAt: string; items: NewsItem[] };
 
-const data = raw as NewsData;
+export const newsData = raw as NewsData;
+const data = newsData;
 
 export const news = data.items;
 export const newsFetchedAt = data.fetchedAt;

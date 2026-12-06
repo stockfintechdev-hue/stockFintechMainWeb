@@ -4,7 +4,7 @@ import { useEffect, useState } from 'react';
 import Link from 'next/link';
 import { usePathname } from 'next/navigation';
 import { AnimatePresence, m, useScroll, useMotionValueEvent } from 'framer-motion';
-import { nav } from '@/lib/site';
+import { nav, site } from '@/lib/site';
 import { Icon } from './Icons';
 import Logo from './Logo';
 import { ThemeToggle } from './theme';
@@ -89,6 +89,16 @@ export default function Header() {
 
           <div className="flex items-center gap-2">
             <ThemeToggle />
+            <a
+              href={site.studentPortal}
+              rel="nofollow"
+              aria-label="Student login"
+              title="Student login"
+              className="btn-ghost hidden px-4 text-xs sm:inline-flex lg:px-3 xl:px-4"
+            >
+              <Icon.users className="h-4 w-4" />
+              <span className="lg:hidden xl:inline">Student login</span>
+            </a>
             <Link href="/contact/" className="btn-primary hidden text-xs sm:inline-flex">
               Book a free demo
             </Link>
@@ -196,6 +206,10 @@ export default function Header() {
               <Link href="/contact/" className="btn-primary mt-5 w-full">
                 Book a free demo
               </Link>
+              <a href={site.studentPortal} rel="nofollow" className="btn-ghost mt-3 w-full">
+                <Icon.users className="h-4 w-4" />
+                Student login
+              </a>
             </m.nav>
           </>
         )}

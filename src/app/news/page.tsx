@@ -1,10 +1,10 @@
 import type { Metadata } from 'next';
-import { news, newsFetchedAt, formatFetchedAt } from '@/lib/news';
+import { newsData, newsFetchedAt } from '@/lib/news';
 import { pageMeta, breadcrumbLd } from '@/lib/seo';
 import { site } from '@/lib/site';
 import { PageHero, CTABand } from '@/components/ui';
 import { Reveal } from '@/components/motion';
-import NewsFeed from '@/components/NewsFeed';
+import NewsFeed, { NewsUpdated } from '@/components/NewsFeed';
 import { Icon } from '@/components/Icons';
 
 export const metadata: Metadata = pageMeta({
@@ -21,8 +21,6 @@ export const metadata: Metadata = pageMeta({
 });
 
 export default function NewsPage() {
-  const updated = formatFetchedAt(newsFetchedAt);
-
   return (
     <>
       <script
@@ -52,21 +50,19 @@ export default function NewsPage() {
         title="Today's market, in one place"
         body="Headlines from across the Indian market — index moves, results, IPOs, mutual funds and personal finance. We link straight to the publisher; nothing here is a recommendation."
       >
-        {updated && (
-          <Reveal delay={0.1} className="mt-6">
-            <span className="inline-flex items-center gap-2 rounded-full border border-line bg-card/50 px-3.5 py-1.5 text-2xs text-muted">
-              <span className="relative flex h-1.5 w-1.5">
-                <span className="absolute inline-flex h-full w-full animate-pulse-ring rounded-full bg-bull" />
-                <span className="relative inline-flex h-1.5 w-1.5 rounded-full bg-bull" />
-              </span>
-              Last updated {updated} IST
+        <Reveal delay={0.1} className="mt-6">
+          <span className="inline-flex items-center gap-2 rounded-full border border-line bg-card/50 px-3.5 py-1.5 text-2xs text-muted">
+            <span className="relative flex h-1.5 w-1.5">
+              <span className="absolute inline-flex h-full w-full animate-pulse-ring rounded-full bg-bull" />
+              <span className="relative inline-flex h-1.5 w-1.5 rounded-full bg-bull" />
             </span>
-          </Reveal>
-        )}
+            <NewsUpdated initial={newsData} prefix="Last updated" />
+          </span>
+        </Reveal>
       </PageHero>
 
       <section className="container-x mt-14">
-        <NewsFeed items={news} />
+        <NewsFeed initial={newsData} />
       </section>
 
       <section className="container-x mt-14">

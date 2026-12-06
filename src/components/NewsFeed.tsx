@@ -1,7 +1,8 @@
 'use client';
 
 import { m } from 'framer-motion';
-import { type NewsItem, formatNewsDate } from '@/lib/news';
+import { type NewsData, type NewsItem, formatNewsDate, formatFetchedAt } from '@/lib/news';
+import { useLiveNews } from '@/lib/live';
 import { Icon } from './Icons';
 import { StaggerGroup, StaggerItem, hoverLift } from './motion';
 
@@ -59,17 +60,31 @@ export function NewsCard({ item }: { item: NewsItem }) {
   );
 }
 
+/** "Updated … IST" label that follows the live copy. */
+export function NewsUpdated({ initial, prefix = 'Updated' }: { initial: NewsData; prefix?: string }) {
+  const updated = formatFetchedAt(useLiveNews(initial).fetchedAt);
+  return updated ? <>{prefix} {updated} IST</> : null;
+}
+
+/**
+ * Renders the build-time headlines first (so crawlers and the first paint
+ * have real content), then swaps in the live list from /api/news, refreshed
+ * every 10 minutes.
+ */
 export default function NewsFeed({
-  items,
+  initial,
+  limit,
   columns = 3,
 }: {
-  items: NewsItem[];
+  initial: NewsData;
+  limit?: number;
   columns?: 2 | 3;
 }) {
+  const items = useLiveNews(initial).items.slice(0, limit);
   if (!items.length) {
     return (
       <p className="rounded-2xl border border-line bg-card/40 p-6 text-sm text-muted">
-        Headlines could not be loaded for this build. They refresh on the next daily rebuild.
+        Headlines could not be loaded right now. Please check back in a few minutes.
       </p>
     );
   }

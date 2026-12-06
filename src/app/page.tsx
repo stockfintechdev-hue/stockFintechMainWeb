@@ -12,8 +12,8 @@ import {
   CareerOutcomes,
 } from '@/components/home/Sections';
 import { Mentors, Testimonials } from '@/components/home/Social';
-import NewsFeed from '@/components/NewsFeed';
-import { news, newsFetchedAt, formatFetchedAt } from '@/lib/news';
+import NewsFeed, { NewsUpdated } from '@/components/NewsFeed';
+import { newsData } from '@/lib/news';
 import { SectionHeading, Accordion, CTABand } from '@/components/ui';
 import Link from 'next/link';
 import { Icon } from '@/components/Icons';
@@ -27,8 +27,6 @@ export const metadata: Metadata = pageMeta({
 });
 
 export default function HomePage() {
-  const updated = formatFetchedAt(newsFetchedAt);
-
   return (
     <>
       <script
@@ -56,18 +54,16 @@ export default function HomePage() {
                 Today&rsquo;s market, <span className="text-gradient">decoded daily</span>
               </>
             }
-            body="Headlines from across the Indian market, refreshed every day. We link straight to the publisher — nothing here is a recommendation."
+            body="Headlines from across the Indian market, refreshed through the day. We link straight to the publisher — nothing here is a recommendation."
           />
           <Reveal delay={0.15} className="flex flex-col items-start gap-3">
-            {updated && (
-              <span className="inline-flex items-center gap-2 text-2xs text-muted">
-                <span className="relative flex h-1.5 w-1.5">
-                  <span className="absolute inline-flex h-full w-full animate-pulse-ring rounded-full bg-bull" />
-                  <span className="relative inline-flex h-1.5 w-1.5 rounded-full bg-bull" />
-                </span>
-                Updated {updated} IST
+            <span className="inline-flex items-center gap-2 text-2xs text-muted">
+              <span className="relative flex h-1.5 w-1.5">
+                <span className="absolute inline-flex h-full w-full animate-pulse-ring rounded-full bg-bull" />
+                <span className="relative inline-flex h-1.5 w-1.5 rounded-full bg-bull" />
               </span>
-            )}
+              <NewsUpdated initial={newsData} />
+            </span>
             <Link href="/news/" className="btn-ghost group">
               All headlines
               <Icon.arrowRight className="h-4 w-4 transition-transform duration-300 group-hover:translate-x-1" />
@@ -76,7 +72,7 @@ export default function HomePage() {
         </div>
 
         <div className="mt-12">
-          <NewsFeed items={news.slice(0, 6)} />
+          <NewsFeed initial={newsData} limit={6} />
         </div>
       </section>
 
