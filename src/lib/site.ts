@@ -20,6 +20,11 @@ export const site = {
    * engines do not index a login screen.
    */
   staffPortal: 'https://stockfintech-portal.vercel.app/login',
+  /**
+   * Student test portal (separate app: stockFintechStudentPortal, a
+   * Cloudflare Worker; repo stockfintechdev-hue/StudentTestPortal).
+   */
+  studentPortal: 'https://learn.mystockfintech.com/login/',
 };
 
 export const contact = {

@@ -197,6 +197,13 @@ export default function Footer() {
               Legal Disclaimer
             </Link>
             <a
+              href={site.studentPortal}
+              rel="nofollow"
+              className="inline-flex items-center gap-1.5 border-l border-line pl-5 text-muted/70 transition-colors hover:text-cyan"
+            >
+              Student Login
+            </a>
+            <a
               href={site.staffPortal}
               target="_blank"
               rel="noopener noreferrer nofollow"
