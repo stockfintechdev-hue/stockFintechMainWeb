@@ -2,11 +2,15 @@
 
 import Link from 'next/link';
 import { m, useScroll, useTransform } from 'framer-motion';
-import { useRef } from 'react';
+import { useEffect, useRef, useState } from 'react';
+import { useLiveQuotes } from '@/lib/live';
 import { Icon } from '@/components/Icons';
 import { fadeUp, stagger } from '@/components/motion';
 
 const EASE = [0.22, 1, 0.36, 1] as const;
+
+const fmt2 = (n: number) =>
+  n.toLocaleString('en-IN', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
 
 /** Deterministic candles for the hero terminal card. */
 const CANDLES = [
@@ -29,6 +33,14 @@ const AREA =
 const LINE = CANDLES.map((c, i) => `${CX(i) + 6},${c.top + c.h / 2}`).join(' L');
 
 export default function Hero() {
+  // Real NIFTY price: build-time copy first, then live from /api/quotes.
+  const nifty = useLiveQuotes().quotes.find((q) => q.sym === 'NIFTY 50');
+  const up = (nifty?.chg ?? 0) >= 0;
+  const points = nifty ? nifty.px - nifty.px / (1 + nifty.chg / 100) : 0;
+  // "LIVE" only while the latest trade is recent; worked out after mount.
+  const [now, setNow] = useState(0);
+  useEffect(() => setNow(Date.now()), [nifty]);
+  const fresh = now > 0 && !!nifty?.at && now - new Date(nifty.at).getTime() < 20 * 60_000;
   const ref = useRef<HTMLElement>(null);
   const { scrollYProgress } = useScroll({ target: ref, offset: ['start start', 'end start'] });
   const yText = useTransform(scrollYProgress, [0, 1], [0, 70]);
@@ -168,12 +180,16 @@ export default function Hero() {
                 <span className="h-2.5 w-2.5 rounded-full bg-amber/70" />
                 <span className="h-2.5 w-2.5 rounded-full bg-bull/70" />
                 <span className="ml-2 text-2xs font-medium uppercase tracking-[0.14em] text-muted">
-                  Live session · NIFTY 50
+                  NIFTY 50
                 </span>
               </div>
-              <span className="flex items-center gap-1.5 rounded-full border border-bull/25 bg-bull/10 px-2 py-0.5 text-2xs font-bold text-bull">
-                <span className="blink h-1.5 w-1.5 rounded-full bg-bull" />
-                LIVE
+              <span
+                className={`flex items-center gap-1.5 rounded-full border px-2 py-0.5 text-2xs font-bold ${
+                  fresh ? 'border-bull/25 bg-bull/10 text-bull' : 'border-line bg-card/50 text-muted'
+                }`}
+              >
+                {fresh && <span className="blink h-1.5 w-1.5 rounded-full bg-bull" />}
+                {fresh ? 'LIVE' : 'CLOSE'}
               </span>
             </div>
 
@@ -181,11 +197,17 @@ export default function Hero() {
             <div className="flex items-end justify-between pt-4">
               <div>
                 <p className="text-2xs uppercase tracking-[0.14em] text-muted">Last traded</p>
-                <p className="tnum mt-1 text-3xl font-bold text-fg">24,836.30</p>
+                <p className="tnum mt-1 text-3xl font-bold text-fg">{nifty ? fmt2(nifty.px) : '—'}</p>
               </div>
-              <p className="tnum flex items-center gap-1 rounded-lg bg-bull/10 px-2.5 py-1.5 text-sm font-bold text-bull">
-                ▲ 207.45 (0.84%)
-              </p>
+              {nifty && (
+                <p
+                  className={`tnum flex items-center gap-1 rounded-lg px-2.5 py-1.5 text-sm font-bold ${
+                    up ? 'bg-bull/10 text-bull' : 'bg-bear/10 text-bear'
+                  }`}
+                >
+                  {up ? '▲' : '▼'} {fmt2(Math.abs(points))} ({Math.abs(nifty.chg).toFixed(2)}%)
+                </p>
+              )}
             </div>
 
             {/* Chart */}

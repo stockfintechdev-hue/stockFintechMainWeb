@@ -1,6 +1,7 @@
 'use client';
 
 import { useEffect, useRef, useState } from 'react';
+import { builtQuotes } from '@/lib/live';
 import {
   AnimatePresence,
   m,
@@ -67,18 +68,26 @@ const LAST = CANDLES.length - 1;
 const TREND = CANDLES.map((c, i) => `${CX(i)},${MID(c)}`).join(' L');
 const AREA = `M${TREND} L${CX(LAST)},168 L${CX(0)},168 Z`;
 
-/** The readout rallies in step with the candles. */
-const PRICE_FROM = 24102.4;
-const PRICE_TO = 24836.3;
+/**
+ * The intro counts up to NIFTY's real price, and the tape shows real prices.
+ * Both come from the copy baked in at build time (src/data/quotes.json); the
+ * intro only lasts a second, so it doesn't wait for the live feed.
+ */
+const fmt2 = (n: number) =>
+  n.toLocaleString('en-IN', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+const QUOTES = builtQuotes.quotes;
+const NIFTY = QUOTES.find((q) => q.sym === 'NIFTY 50') ?? QUOTES[0];
+const PRICE_TO = NIFTY?.px ?? 0;
+const PRICE_FROM = PRICE_TO * 0.97;
+const NIFTY_UP = (NIFTY?.chg ?? 0) >= 0;
+const NIFTY_CHG = NIFTY ? `${NIFTY_UP ? '+' : '-'}${Math.abs(NIFTY.chg).toFixed(2)}%` : '';
 
-const TAPE = [
-  { sym: 'NIFTY 50', px: '24,836.30', chg: '+3.05%', up: true },
-  { sym: 'SENSEX', px: '81,224.75', chg: '+2.71%', up: true },
-  { sym: 'BANKNIFTY', px: '54,109.15', chg: '+1.84%', up: true },
-  { sym: 'USD/INR', px: '83.42', chg: '-0.09%', up: false },
-  { sym: 'BTC/USDT', px: '67,412.00', chg: '+2.14%', up: true },
-  { sym: 'GOLD', px: '73,890', chg: '+0.65%', up: true },
-];
+const TAPE = QUOTES.map((q) => ({
+  sym: q.sym,
+  px: fmt2(q.px),
+  chg: `${q.chg >= 0 ? '+' : '-'}${Math.abs(q.chg).toFixed(2)}%`,
+  up: q.chg >= 0,
+}));
 
 const WORD = 'STOCK FINTECH'.split('');
 
@@ -93,10 +102,6 @@ export default function Preloader() {
   const price = useMotionValue(PRICE_FROM);
   const priceText = useTransform(price, (v) =>
     v.toLocaleString('en-IN', { minimumFractionDigits: 2, maximumFractionDigits: 2 })
-  );
-  const gainText = useTransform(
-    price,
-    (v) => `+${(((v - PRICE_FROM) / PRICE_FROM) * 100).toFixed(2)}%`
   );
 
   const startedAt = useRef(0);
@@ -206,11 +211,13 @@ export default function Preloader() {
               <span className="tnum font-display text-3xl font-extrabold tracking-tight text-fg sm:text-4xl">
                 <m.span>{priceText}</m.span>
               </span>
-              <span className="tnum flex items-center gap-1 pb-1.5 text-sm font-bold text-bull">
-                <svg viewBox="0 0 12 12" className="h-3 w-3" aria-hidden>
+              <span
+                className={`tnum flex items-center gap-1 pb-1.5 text-sm font-bold ${NIFTY_UP ? 'text-bull' : 'text-bear'}`}
+              >
+                <svg viewBox="0 0 12 12" className={`h-3 w-3 ${NIFTY_UP ? '' : 'rotate-180'}`} aria-hidden>
                   <path d="M6 1.5L10.5 9H1.5z" fill="currentColor" />
                 </svg>
-                <m.span>{gainText}</m.span>
+                <span>NIFTY 50 {NIFTY_CHG}</span>
               </span>
             </m.div>
 
