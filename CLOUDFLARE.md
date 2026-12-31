@@ -55,16 +55,21 @@ build command and output directory by hand. Those two fields are what matter.
 
 ### Environment variables
 
-None are required. `.nvmrc` pins Node 22 for the build.
+`.nvmrc` pins Node 22 for the build.
 
-Add one only if you wire up the contact form:
+**Required for the contact form:** the enquiry form posts to `/api/lead`
+(`functions/api/lead.js`), which creates the lead in Smart CRM. Add this under
+**Settings → Variables and Secrets** for Production (and Preview if you want previews to
+create leads too), as type **Secret**:
 
 | Variable | Value |
 | --- | --- |
-| `NEXT_PUBLIC_FORM_ENDPOINT` | your Web3Forms / Formspree endpoint |
+| `CRM_API_KEY` | the Smart CRM website API key (`leadcrm_…`) |
+| `CRM_HOOK_URL` | optional, defaults to `https://crm.smartcrmsolution.com/hook/website` |
 
-Without it the form falls back to opening a pre-filled email, so the page is never a
-dead end.
+Without `CRM_API_KEY` the form shows its error message (call us / WhatsApp). Functions
+read secrets at request time, but redeploy once after adding it to be safe. Failed CRM
+calls are logged: **Deployments → (deployment) → Functions → Real-time logs**.
 
 ### A note on the build
 

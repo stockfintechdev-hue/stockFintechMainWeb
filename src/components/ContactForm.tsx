@@ -9,14 +9,12 @@ import { Icon } from './Icons';
 /**
  * Enquiry form.
  *
- * The site is a static export, so there is no server action to post to. Set
- * NEXT_PUBLIC_FORM_ENDPOINT to a form backend (Formspree, Web3Forms, Basin,
- * or your own handler) and submissions POST there as JSON. With no endpoint
- * configured the form falls back to opening a pre-filled email, so the page
- * is never a dead end.
+ * Submissions POST as JSON to /api/lead (functions/api/lead.js), which creates
+ * the lead in Smart CRM. NEXT_PUBLIC_FORM_ENDPOINT overrides the target; set it
+ * to an empty string to fall back to opening a pre-filled email instead.
  */
 
-const ENDPOINT = process.env.NEXT_PUBLIC_FORM_ENDPOINT ?? '';
+const ENDPOINT = process.env.NEXT_PUBLIC_FORM_ENDPOINT ?? '/api/lead';
 
 type State = 'idle' | 'sending' | 'sent' | 'error';
 

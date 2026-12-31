@@ -353,17 +353,19 @@ build has to happen off-server. Full walkthrough in [HOSTINGER.md](HOSTINGER.md)
 
 ## The contact form
 
-The site is static, so there's no server action. `ContactForm.tsx` reads
-`NEXT_PUBLIC_FORM_ENDPOINT`:
+`ContactForm.tsx` posts to `/api/lead`, a Cloudflare Pages Function
+(`functions/api/lead.js`) that validates the enquiry and creates a lead in **Smart CRM**
+(`https://crm.smartcrmsolution.com/hook/website`, key sent as `x-api-key`). The key is
+the `CRM_API_KEY` secret in the Pages project. It is never shipped to the browser. See
+[CLOUDFLARE.md](CLOUDFLARE.md#environment-variables).
 
-```bash
-# .env.local
-NEXT_PUBLIC_FORM_ENDPOINT=https://api.web3forms.com/submit
-```
+The CRM gets `name`, `phone`, `email`, `course`, `mode`, `source`, `page`, and a
+`message` that combines course, mode and the visitor's note, so nothing is lost if the
+CRM ignores the extra fields. Honeypot field and same-origin check against bots.
 
-Works with Web3Forms, Formspree, Basin or your own handler — anything that accepts a
-JSON POST. **With no endpoint set, the form falls back to opening a pre-filled email**,
-so the page is never a dead end. It also carries a honeypot field against bots.
+Like the other functions, `/api/lead` does not run under `next dev`. Setting
+`NEXT_PUBLIC_FORM_ENDPOINT` overrides the target. Setting it to an empty string makes the
+form open a pre-filled email instead.
 
 ---
 
